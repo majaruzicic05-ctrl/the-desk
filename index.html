@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#3b241c">
+<link rel="manifest" href="manifest.webmanifest">
+<title>The Desk — Local Study Studio</title>
+<style>
+:root{--wood:#4a2b20;--wood2:#2d1915;--paper:#f5ecd8;--ink:#33251f;--gold:#c7a15a;--green:#53664a;--wine:#704449;--shadow:0 14px 30px #160b0870}
+*{box-sizing:border-box} body{margin:0;font-family:Georgia,serif;color:var(--paper);background:
+radial-gradient(circle at 20% 10%,#6b4432 0 2%,transparent 18%),linear-gradient(110deg,var(--wood2),var(--wood) 48%,#352018);
+min-height:100vh} button,input,textarea,select{font:inherit}
+header{padding:18px 20px;display:flex;gap:14px;align-items:center;justify-content:space-between;background:#241511cc;position:sticky;top:0;z-index:5;border-bottom:1px solid #b58a4a55}
+h1{margin:0;font-size:clamp(23px,4vw,36px);letter-spacing:.04em}.sub{opacity:.78;font-size:13px}
+main{max-width:1200px;margin:auto;padding:18px}.desk{display:grid;grid-template-columns:1.2fr .8fr;gap:18px}
+@media(max-width:820px){.desk{grid-template-columns:1fr}}
+.panel{background:#20130fcc;border:1px solid #c9a96844;border-radius:18px;padding:16px;box-shadow:var(--shadow);backdrop-filter:blur(6px)}
+.paper{background:var(--paper);color:var(--ink);border-radius:8px;padding:18px;box-shadow:inset 0 0 0 1px #c7b895,0 10px 22px #0005}
+textarea{width:100%;min-height:310px;border:0;outline:0;resize:vertical;background:transparent;color:var(--ink);line-height:1.55}
+input,select{background:#f7efdccc;color:var(--ink);border:1px solid #b8a17d;border-radius:8px;padding:9px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.btn{border:1px solid #d0b06b66;background:#4c3026;color:#fff6e6;border-radius:10px;padding:10px 13px;cursor:pointer}.btn:hover{filter:brightness(1.15)}.gold{background:#8b6a32}.wine{background:var(--wine)}.green{background:var(--green)}
+.tabs{display:flex;gap:7px;overflow:auto;padding-bottom:8px}.tab{white-space:nowrap}.tab.active{background:#a47d3d}
+.card{background:#f6edd9;color:#2d221c;padding:20px;border-radius:10px;min-height:160px;display:grid;place-items:center;text-align:center;box-shadow:0 8px 18px #0005;cursor:pointer}.small{font-size:12px;opacity:.75}.stickygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px}.sticky{background:#e8d994;color:#392e1f;padding:14px;min-height:130px;transform:rotate(-1deg);box-shadow:3px 5px 10px #0004}.sticky:nth-child(even){transform:rotate(1deg);background:#d9c99a}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.space{justify-content:space-between}.hidden{display:none!important}
+.libraryItem{padding:10px;border-bottom:1px solid #c8a86c33;cursor:pointer}.libraryItem:hover{background:#ffffff0b}
+.quizq{background:#f6edd9;color:#2d221c;border-radius:9px;padding:15px;margin:10px 0}.choice{display:block;margin:7px 0;padding:8px;background:#e6dac2;border-radius:6px;cursor:pointer}
+.rec{padding:9px;border:1px solid #c9a96844;border-radius:9px;margin:7px 0}.lamp{font-size:30px;filter:drop-shadow(0 0 12px #ffd37a)}.status{font-size:12px;opacity:.75}
+footer{text-align:center;opacity:.65;padding:25px;font-size:12px}
+</style></head>
+<body>
+<header><div><h1>🕯️ The Desk</h1><div class="sub">a quiet, local-first study studio</div></div><div><span class="lamp">♟️</span> <span id="clock"></span></div></header>
+<main>
+<div class="desk">
+<section class="panel">
+ <div class="row space"><h2>📖 Source Notebook</h2><span class="status" id="saveState">Local autosave</span></div>
+ <div class="row"><input id="title" placeholder="Study set title" style="flex:1"><input id="subject" placeholder="Subject"></div>
+ <div class="paper" style="margin-top:10px"><textarea id="source" placeholder="Paste or type your notes here. The Desk uses only the text you provide."></textarea></div>
+ <div class="toolbar">
+  <button class="btn gold" id="make">✨ Make Study Set</button>
+  <button class="btn" id="speak">🔊 Read Notes</button><button class="btn" id="stopSpeak">■ Stop</button>
+  <button class="btn green" id="record">🎙️ Record</button><label class="btn">＋ Upload Audio<input id="audioUpload" type="file" accept="audio/*" multiple hidden></label>
+ </div>
+ <div class="small">No AI. Cards and questions are generated with local text patterns. Nothing is sent to a server.</div>
+</section>
+
+<aside class="panel">
+ <div class="row space"><h2>🗃️ Library Drawer</h2><button class="btn" id="exportBtn">Export</button></div>
+ <div id="library"></div>
+ <hr style="border-color:#c8a86c33">
+ <h3>🎙️ Voice Notes</h3><div id="recordings"></div>
+ <h3>⏱️ Pocket Watch</h3>
+ <div class="row"><strong id="timer" style="font-size:30px">25:00</strong><button class="btn" id="timerStart">Start</button><button class="btn" id="timerReset">Reset</button></div>
+</aside>
+</div>
+
+<section class="panel" style="margin-top:18px">
+ <div class="tabs">
+  <button class="btn tab active" data-view="cards">🗂️ Flashcards</button>
+  <button class="btn tab" data-view="quiz">📋 Quiz</button>
+  <button class="btn tab" data-view="stickies">🟨 Sticky Notes</button>
+ </div>
+ <div id="cardsView"><div id="flashcard" class="card">Create a study set, then tap cards to flip them.</div><div class="toolbar"><button class="btn" id="prev">←</button><span id="cardCount"></span><button class="btn" id="next">→</button><button class="btn wine" id="shuffle">Shuffle</button></div></div>
+ <div id="quizView" class="hidden"><div id="quiz"></div><button class="btn gold" id="newQuiz">New Quiz</button></div>
+ <div id="stickiesView" class="hidden"><div id="stickies" class="stickygrid"></div></div>
+</section>
+</main><footer>Built for studying, not surveillance. Your desk stays on your device. 📚</footer>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const state={sets:JSON.parse(localStorage.getItem('deskSets')||'[]'),cards:[],stickies:[],i:0,flipped:false,current:null};
+function clean(s){return s.replace(/\s+/g,' ').trim()}
+function sentences(t){return (t.replace(/\n+/g,' ').match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[]).map(clean).filter(x=>x.length>18)}
+function generate(text){
+ let ss=sentences(text), cards=[], sticks=[];
+ const add=(q,a)=>{if(q&&a&&q!==a&&!cards.some(c=>c.q===q))cards.push({q,a})};
+ ss.forEach(s=>{
+  let m;
+  if((m=s.match(/^(.{2,70}?)\s+(?:is|are|refers to|means)\s+(.{8,220})[.!?]?$/i))) add(`What ${m[1].match(/\b(is|are)\b/i)?'does':'is'} ${clean(m[1])}?`,clean(m[2]));
+  if((m=s.match(/^(.{2,70}?)\s+(?:was|were)\s+(?:proposed|developed|created|founded|introduced)\s+by\s+([^,.]{2,80})/i))) add(`Who is associated with ${clean(m[1])}?`,clean(m[2]));
+  if((m=s.match(/\b(in|during)\s+((?:1[5-9]|20)\d{2})\b/))) add(`When did this occur: “${s.replace(m[0],'…').slice(0,130)}”?`,m[2]);
+  if((m=s.match(/^([^:]{2,80}):\s*(.+)$/))) add(`What should you remember about ${clean(m[1])}?`,clean(m[2]));
+  if(/\b(consists? of|includes?|components?|types?|stages?|causes?|effects?)\b/i.test(s)) add(`Recall the key details: ${s.slice(0,90)}…`,s);
+  if(/\b(important|key|therefore|because|causes?|results? in|defined as|known as)\b/i.test(s)) sticks.push(s);
+ });
+ // fallback: cloze cards, strictly from source
+ ss.filter(s=>s.split(' ').length>=7).slice(0,120).forEach(s=>{
+   if(cards.length>=80)return;
+   let words=s.match(/\b[A-Z][a-z]{3,}\b|\b[a-zA-Z]{7,}\b/g)||[];
+   let w=words.sort((a,b)=>b.length-a.length)[0];
+   if(w) add(s.replace(new RegExp('\\b'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b'), '_____'), w);
+ });
+ if(!sticks.length) sticks=ss.filter(s=>s.length<190).slice(0,12);
+ return {cards:cards.slice(0,100),stickies:[...new Set(sticks)].slice(0,24)}
+}
+function saveSet(){
+ let title=$('#title').value.trim()||'Untitled Study Set', subject=$('#subject').value.trim()||'General', text=$('#source').value;
+ if(!text.trim())return alert('Give the notebook some notes first 📖');
+ let g=generate(text), obj={id:Date.now(),title,subject,text,cards:g.cards,stickies:g.stickies,created:new Date().toISOString()};
+ state.sets.unshift(obj);state.current=obj;state.cards=obj.cards;state.stickies=obj.stickies;state.i=0;
+ localStorage.setItem('deskSets',JSON.stringify(state.sets)); renderAll();
+}
+function renderLibrary(){ $('#library').innerHTML=state.sets.length?state.sets.map(x=>`<div class="libraryItem" data-id="${x.id}"><b>${x.title}</b><div class="small">${x.subject} · ${x.cards.length} cards</div></div>`).join(''):'<div class="small">Your saved study sets will live here.</div>';
+ $$('.libraryItem').forEach(el=>el.onclick=()=>loadSet(+el.dataset.id))}
+function loadSet(id){let x=state.sets.find(s=>s.id===id);if(!x)return;state.current=x;state.cards=x.cards;state.stickies=x.stickies;state.i=0;$('#title').value=x.title;$('#subject').value=x.subject;$('#source').value=x.text;renderAll()}
+function renderCard(){let c=state.cards[state.i];$('#flashcard').textContent=c?(state.flipped?c.a:c.q):'No cards yet. Add richer prose or definitions to your source notes.';$('#cardCount').textContent=state.cards.length?`${state.i+1} / ${state.cards.length}`:''}
+function renderStickies(){$('#stickies').innerHTML=state.stickies.map(s=>`<div class="sticky" contenteditable="true">${s}</div>`).join('')||'<div class="small">No sticky notes yet.</div>'}
+function makeQuiz(){let cs=[...state.cards].sort(()=>Math.random()-.5).slice(0,10);$('#quiz').innerHTML=cs.map((c,i)=>`<div class="quizq"><b>${i+1}. ${c.q}</b><details><summary>Show answer</summary><p>${c.a}</p></details></div>`).join('')||'<p>Create some flashcards first.</p>'}
+function renderAll(){renderLibrary();renderCard();renderStickies();makeQuiz()}
+$('#make').onclick=saveSet;$('#flashcard').onclick=()=>{state.flipped=!state.flipped;renderCard()};$('#next').onclick=()=>{if(state.cards.length){state.i=(state.i+1)%state.cards.length;state.flipped=false;renderCard()}};$('#prev').onclick=()=>{if(state.cards.length){state.i=(state.i-1+state.cards.length)%state.cards.length;state.flipped=false;renderCard()}};$('#shuffle').onclick=()=>{state.cards.sort(()=>Math.random()-.5);state.i=0;renderCard()};$('#newQuiz').onclick=makeQuiz;
+$$('.tab').forEach(t=>t.onclick=()=>{$$('.tab').forEach(x=>x.classList.remove('active'));t.classList.add('active');['cards','quiz','stickies'].forEach(v=>$('#'+v+'View').classList.toggle('hidden',v!==t.dataset.view))});
+$('#speak').onclick=()=>{speechSynthesis.cancel();let u=new SpeechSynthesisUtterance($('#source').value);u.rate=.95;speechSynthesis.speak(u)};$('#stopSpeak').onclick=()=>speechSynthesis.cancel();
+let mediaRecorder,chunks=[];
+$('#record').onclick=async()=>{try{if(mediaRecorder&&mediaRecorder.state==='recording'){mediaRecorder.stop();$('#record').textContent='🎙️ Record';return}let stream=await navigator.mediaDevices.getUserMedia({audio:true});mediaRecorder=new MediaRecorder(stream);chunks=[];mediaRecorder.ondataavailable=e=>chunks.push(e.data);mediaRecorder.onstop=()=>{let blob=new Blob(chunks,{type:mediaRecorder.mimeType}),url=URL.createObjectURL(blob);addRecording(url,'Recorded note');stream.getTracks().forEach(t=>t.stop())};mediaRecorder.start();$('#record').textContent='⏹ Stop recording'}catch(e){alert('Microphone permission is needed for recording.')}};
+function addRecording(url,name){let d=document.createElement('div');d.className='rec';d.innerHTML=`<b>${name}</b><br><audio controls src="${url}"></audio>`;$('#recordings').prepend(d)}
+$('#audioUpload').onchange=e=>[...e.target.files].forEach(f=>addRecording(URL.createObjectURL(f),f.name));
+$('#exportBtn').onclick=()=>{let b=new Blob([JSON.stringify(state.sets,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='the-desk-backup.json';a.click()};
+let secs=1500,interval=null;function drawTimer(){let m=Math.floor(secs/60),s=secs%60;$('#timer').textContent=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`};$('#timerStart').onclick=()=>{if(interval){clearInterval(interval);interval=null;$('#timerStart').textContent='Start'}else{interval=setInterval(()=>{if(secs>0){secs--;drawTimer()}else{clearInterval(interval);interval=null;alert('Study session complete. 🕯️')}},1000);$('#timerStart').textContent='Pause'}};$('#timerReset').onclick=()=>{clearInterval(interval);interval=null;secs=1500;drawTimer();$('#timerStart').textContent='Start'};
+setInterval(()=>$('#clock').textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),1000);
+let draftTimer;$('#source').oninput=()=>{clearTimeout(draftTimer);$('#saveState').textContent='Saving…';draftTimer=setTimeout(()=>{localStorage.setItem('deskDraft',$('#source').value);$('#saveState').textContent='Draft saved locally'},350)};$('#source').value=localStorage.getItem('deskDraft')||'';
+renderAll();drawTimer();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>

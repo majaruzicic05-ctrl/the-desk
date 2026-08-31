@@ -1,0 +1,5 @@
+{
+"name":"The Desk — Study Studio","short_name":"The Desk","start_url":"./","display":"standalone",
+"background_color":"#2d1915","theme_color":"#3b241c",
+"description":"A local-first, no-AI study-set generator built around your own notes."
+}
